@@ -1,0 +1,22 @@
+name: Set up / update database schema
+
+on:
+  workflow_dispatch:              # run by hand after changing a file in sql/
+  push:
+    branches: [main]
+    paths: ["sql/0*.sql", "sql/1*.sql", "sql/2*.sql", "sql/4*.sql"]
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.setup_db
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

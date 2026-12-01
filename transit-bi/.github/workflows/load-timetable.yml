@@ -1,0 +1,30 @@
+name: Load timetable (weekly)
+
+on:
+  schedule:
+    - cron: "0 3 * * *"          # daily check; only loads when gtfs.de published a new version
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Reload even if this version is already loaded"
+        type: boolean
+        default: false
+
+concurrency:
+  group: load-timetable
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.load_timetable ${{ inputs.force && '--force' || '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
